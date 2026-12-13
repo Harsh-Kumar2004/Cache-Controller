@@ -10,7 +10,6 @@ module replacement_unit #(
     parameter NUM_WAYS     = 1,   // 1 for Direct-Mapped, 2 for 2-Way
     parameter NUM_SETS     = 64,  // 64 (Config 1 & 4), 32 (Config 2), 128 (Config 3)
     parameter INDEX_BITS   = 6,   // log2(NUM_SETS)
-    parameter WAY_IDX_BITS = 1    // 1 bit is enough for 1-way and 2-way
 )(
     input  wire                    clk,
     input  wire                    rst_n,       // Active-low reset
@@ -20,10 +19,10 @@ module replacement_unit #(
 
     // Update control from cache_fsm (pulsed on every hit or completed refill)
     input  wire                    update_en,   // 1 = record that 'used_way' was just used
-    input  wire [WAY_IDX_BITS-1:0] used_way,    // Which way was just hit or refilled
+    input  wire                    used_way,    // Which way was just hit or refilled
 
     // Output telling cache_fsm which slot to overwrite on a miss
-    output wire [WAY_IDX_BITS-1:0] victim_way
+    output wire                    victim_way
 );
 
     generate
@@ -32,7 +31,7 @@ module replacement_unit #(
             // Direct-Mapped: only Way 0 exists, so no replacement logic needed.
             // OpenLane will synthesize zero logic gates/flip-flops here.
             // ----------------------------------------------------------------
-            assign victim_way = {WAY_IDX_BITS{1'b0}};
+            assign victim_way = 1'b0;
 
         end else begin : gen_two_way_lru
             // ----------------------------------------------------------------
@@ -50,7 +49,7 @@ module replacement_unit #(
                 end else if (update_en) begin
                     // Whichever way was just used is now the MOST recent,
                     // so the OTHER way (~used_way) becomes the LEAST recent.
-                    lru_bit[index] <= ~used_way[0];
+                    lru_bit[index] <= ~used_way;
                 end
             end
 

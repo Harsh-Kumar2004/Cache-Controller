@@ -7,7 +7,7 @@
 module tag_comparator #(
     parameter NUM_WAYS     = 1,  // 1 for Direct-Mapped, 2 for 2-Way
     parameter TAG_BITS     = 22, // 22 (Config 1 & 4), 23 (Config 2), 21 (Config 3)
-    parameter WAY_IDX_BITS = 1   // Kept at least 1 bit wide so Verilog ports stay legal
+    // parameter WAY_IDX_BITS = 1   // Kept at least 1 bit wide so Verilog ports stay legal
 )(
     input  wire [TAG_BITS-1:0]          cpu_tag,     // Tag from addr_decoder (latched)
     input  wire [NUM_WAYS*TAG_BITS-1:0] tag_rdata,   // Stored tags from sram_subsystem
@@ -15,7 +15,7 @@ module tag_comparator #(
 
     output wire [NUM_WAYS-1:0]          way_hit,     // 1-bit hit flag for each way
     output wire                         cache_hit,   // 1 if ANY way got a hit, else 0
-    output reg  [WAY_IDX_BITS-1:0]      hit_way      // Index number of the winning way (0 or 1)
+    // output reg  [WAY_IDX_BITS-1:0]      hit_way      // Index number of the winning way (0 or 1)
 );
 
     // ------------------------------------------------------------------------
@@ -46,14 +46,14 @@ module tag_comparator #(
     //    In 1-way mode, this always outputs 0.
     //    In 2-way mode, outputs 0 if Way 0 hit, or 1 if Way 1 hit.
     // ------------------------------------------------------------------------
-    integer i;
-    always @(*) begin
-        hit_way = {WAY_IDX_BITS{1'b0}}; // Default to Way 0 (prevents latches)
-        for (i = 0; i < NUM_WAYS; i = i + 1) begin
-            if (way_hit[i]) begin
-                hit_way = i[WAY_IDX_BITS-1:0];
-            end
-        end
-    end
+    // integer i;
+    // always @(*) begin
+    //     hit_way = {WAY_IDX_BITS{1'b0}}; // Default to Way 0 (prevents latches)
+    //     for (i = 0; i < NUM_WAYS; i = i + 1) begin
+    //         if (way_hit[i]) begin
+    //             hit_way = i[WAY_IDX_BITS-1:0];
+    //         end
+    //     end
+    // end
 
 endmodule
